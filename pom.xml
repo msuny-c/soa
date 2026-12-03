@@ -16,7 +16,7 @@
         <module>services/api-gateway</module>
         <module>services/worker-service</module>
         <module>services/hr-service</module>
-        <module>services/site</module>
+        <module>site</module>
     </modules>
 
     <properties>

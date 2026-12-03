@@ -8,6 +8,7 @@ COPY pom.xml .
 COPY .mvn .mvn
 COPY openapi openapi
 COPY services services
+COPY site site
 RUN --mount=type=cache,target=/root/.m2 --mount=type=cache,target=/root/.npm \
     VITE_WORKER_API=$VITE_WORKER_API VITE_HR_API=$VITE_HR_API \
     mvn -B -q clean package -DskipTests
@@ -83,7 +84,7 @@ COPY --chown=payara:payara docker/hr2/pre-boot-commands.asadmin /opt/payara/conf
 
 # TLS entry point for the browser: serves the SPA and proxies /api/ to the Zuul gateway.
 FROM nginx:1.27-alpine AS web
-COPY --from=build /src/services/site/dist/ /usr/share/nginx/html/
+COPY --from=build /src/site/dist/ /usr/share/nginx/html/
 COPY --from=build /certs/worker.pem /etc/nginx/certs/worker.pem
 COPY docker/web/default.conf /etc/nginx/conf.d/default.conf
 

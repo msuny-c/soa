@@ -5,9 +5,10 @@ node_modules/
 .idea/
 .vscode/
 target/
-services/site/dist/
+site/dist/
+site/.env.local
 .github/scripts/.env
 .github/scripts/.asadmin-password
 *.p12
-services/site/src/generated/
+site/src/generated/
 CLAUDE.local.md

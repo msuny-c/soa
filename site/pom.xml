@@ -8,14 +8,14 @@
         <groupId>ru.itmo.soa</groupId>
         <artifactId>soa-lab</artifactId>
         <version>1.0.0</version>
-        <relativePath>../../pom.xml</relativePath>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>site</artifactId>
     <packaging>war</packaging>
 
     <properties>
-        <node.version>v20.17.0</node.version>
+        <node.version>v24.23.0</node.version>
     </properties>
 
     <build>

@@ -1,7 +1,8 @@
 **/node_modules
 **/target
 **/dist
-services/site/src/generated
+site/src/generated
+site/.env.local
 .git
 .github
 docs

@@ -56,7 +56,7 @@ echo "==> Копирую артефакты на $HELIOS_SSH:$REMOTE_DIR"
 "${SCP[@]}" \
   "$ROOT/services/worker-service/target/worker-service.war" \
   "$ROOT/services/hr-service/target/hr-service.war" \
-  "$ROOT/services/site/target/site.war" \
+  "$ROOT/site/target/site.war" \
   "$HELIOS_SSH:$REMOTE_DIR/wars/"
 "${SCP[@]}" \
   "$DEPLOY_DIR/common.sh" "$DEPLOY_DIR/payara.sh" \

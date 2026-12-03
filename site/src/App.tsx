@@ -1,6 +1,6 @@
 import { Layout, Tabs, Typography } from 'antd';
 import type { ReactNode } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { HrPage } from './pages/HrPage';
 import { OperationsPage } from './pages/OperationsPage';
 import { WorkersPage } from './pages/WorkersPage';
