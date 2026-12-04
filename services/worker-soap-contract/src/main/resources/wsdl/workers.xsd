@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="urn:itmo:soa:workers:v1" targetNamespace="urn:itmo:soa:workers:v1" elementFormDefault="qualified">
+    <xs:complexType name="WorkerWrite">
+        <xs:sequence>
+            <xs:element name="name" type="xs:string" minOccurs="0"/>
+            <xs:element name="coordinates" type="tns:Coordinates" minOccurs="0"/>
+            <xs:element name="salary" type="xs:long" minOccurs="0"/>
+            <xs:element name="startDate" type="xs:date" minOccurs="0"/>
+            <xs:element name="endDate" type="xs:date" minOccurs="0"/>
+            <xs:element name="position" type="tns:Position" minOccurs="0"/>
+            <xs:element name="person" type="tns:Person" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="WorkerData">
+        <xs:complexContent>
+            <xs:extension base="tns:WorkerWrite">
+                <xs:sequence>
+                    <xs:element name="id" type="xs:int"/>
+                    <xs:element name="creationDate" type="xs:dateTime"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="Coordinates">
+        <xs:sequence>
+            <xs:element name="x" type="xs:int" minOccurs="0"/>
+            <xs:element name="y" type="xs:double" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="Person">
+        <xs:sequence>
+            <xs:element name="passportID" type="xs:string" minOccurs="0"/>
+            <xs:element name="location" type="tns:Location" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="Location">
+        <xs:sequence>
+            <xs:element name="x" type="xs:float" minOccurs="0"/>
+            <xs:element name="y" type="xs:double" minOccurs="0"/>
+            <xs:element name="z" type="xs:long" minOccurs="0"/>
+            <xs:element name="name" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="WorkerPage">
+        <xs:sequence>
+            <xs:element name="items" type="tns:WorkerData" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="page" type="xs:int"/>
+            <xs:element name="size" type="xs:int"/>
+            <xs:element name="totalElements" type="xs:long"/>
+            <xs:element name="totalPages" type="xs:int"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="AverageSalaryData">
+        <xs:sequence>
+            <xs:element name="average" type="xs:double" minOccurs="0"/>
+            <xs:element name="count" type="xs:long"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="FaultData">
+        <xs:sequence>
+            <xs:element name="code" type="tns:FaultCode"/>
+            <xs:element name="message" type="xs:string"/>
+            <xs:element name="details" type="tns:FaultDetail" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="FaultDetail">
+        <xs:sequence>
+            <xs:element name="field" type="xs:string"/>
+            <xs:element name="issue" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="Position">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="DEVELOPER"/>
+            <xs:enumeration value="LEAD_DEVELOPER"/>
+            <xs:enumeration value="BAKER"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="FaultCode">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="INVALID_REQUEST"/>
+            <xs:enumeration value="NOT_FOUND"/>
+            <xs:enumeration value="CONFLICT"/>
+            <xs:enumeration value="CONSTRAINT_VIOLATION"/>
+            <xs:enumeration value="INTERNAL_ERROR"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:element name="listWorkersRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="filter" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="sort" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="page" type="xs:int" minOccurs="0"/>
+                <xs:element name="size" type="xs:int" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="listWorkersResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="result" type="tns:WorkerPage"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="createWorkerRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="worker" type="tns:WorkerWrite" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="createWorkerResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="result" type="tns:WorkerData"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="getWorkerRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="id" type="xs:int"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="getWorkerResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="result" type="tns:WorkerData"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="updateWorkerRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="id" type="xs:int"/>
+                <xs:element name="worker" type="tns:WorkerWrite" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="updateWorkerResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="result" type="tns:WorkerData"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="deleteWorkerRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="id" type="xs:int"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="deleteWorkerResponse">
+        <xs:complexType/>
+    </xs:element>
+
+    <xs:element name="averageSalaryRequest">
+        <xs:complexType/>
+    </xs:element>
+    <xs:element name="averageSalaryResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="result" type="tns:AverageSalaryData"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="deleteOneBySalaryRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="salary" type="xs:long"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="deleteOneBySalaryResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="result" type="tns:WorkerData"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="searchByNameRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="substring" type="xs:string"/>
+                <xs:element name="page" type="xs:int" minOccurs="0"/>
+                <xs:element name="size" type="xs:int" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="searchByNameResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="result" type="tns:WorkerPage"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="workerFault" type="tns:FaultData"/>
+</xs:schema>

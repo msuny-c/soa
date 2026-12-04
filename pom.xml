@@ -14,6 +14,7 @@
         <module>services/config-server</module>
         <module>services/eureka-server</module>
         <module>services/api-gateway</module>
+        <module>services/worker-soap-contract</module>
         <module>services/worker-service</module>
         <module>services/hr-service</module>
         <module>site</module>
@@ -65,6 +66,12 @@
                 <groupId>jakarta.platform</groupId>
                 <artifactId>jakarta.jakartaee-api</artifactId>
                 <version>${jakartaee.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.xml.ws</groupId>
+                <artifactId>jakarta.xml.ws-api</artifactId>
+                <version>4.0.2</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>org.eclipse.microprofile.rest.client</groupId>

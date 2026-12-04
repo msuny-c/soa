@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                  xmlns:tns="urn:itmo:soa:workers:v1" targetNamespace="urn:itmo:soa:workers:v1" name="WorkerCollection">
+    <wsdl:types>
+        <xs:schema>
+            <xs:import namespace="urn:itmo:soa:workers:v1" schemaLocation="workers.xsd"/>
+        </xs:schema>
+    </wsdl:types>
+
+    <wsdl:message name="listWorkersRequest">
+        <wsdl:part name="parameters" element="tns:listWorkersRequest"/>
+    </wsdl:message>
+    <wsdl:message name="listWorkersResponse">
+        <wsdl:part name="parameters" element="tns:listWorkersResponse"/>
+    </wsdl:message>
+    <wsdl:message name="createWorkerRequest">
+        <wsdl:part name="parameters" element="tns:createWorkerRequest"/>
+    </wsdl:message>
+    <wsdl:message name="createWorkerResponse">
+        <wsdl:part name="parameters" element="tns:createWorkerResponse"/>
+    </wsdl:message>
+    <wsdl:message name="getWorkerRequest">
+        <wsdl:part name="parameters" element="tns:getWorkerRequest"/>
+    </wsdl:message>
+    <wsdl:message name="getWorkerResponse">
+        <wsdl:part name="parameters" element="tns:getWorkerResponse"/>
+    </wsdl:message>
+    <wsdl:message name="updateWorkerRequest">
+        <wsdl:part name="parameters" element="tns:updateWorkerRequest"/>
+    </wsdl:message>
+    <wsdl:message name="updateWorkerResponse">
+        <wsdl:part name="parameters" element="tns:updateWorkerResponse"/>
+    </wsdl:message>
+    <wsdl:message name="deleteWorkerRequest">
+        <wsdl:part name="parameters" element="tns:deleteWorkerRequest"/>
+    </wsdl:message>
+    <wsdl:message name="deleteWorkerResponse">
+        <wsdl:part name="parameters" element="tns:deleteWorkerResponse"/>
+    </wsdl:message>
+    <wsdl:message name="averageSalaryRequest">
+        <wsdl:part name="parameters" element="tns:averageSalaryRequest"/>
+    </wsdl:message>
+    <wsdl:message name="averageSalaryResponse">
+        <wsdl:part name="parameters" element="tns:averageSalaryResponse"/>
+    </wsdl:message>
+    <wsdl:message name="deleteOneBySalaryRequest">
+        <wsdl:part name="parameters" element="tns:deleteOneBySalaryRequest"/>
+    </wsdl:message>
+    <wsdl:message name="deleteOneBySalaryResponse">
+        <wsdl:part name="parameters" element="tns:deleteOneBySalaryResponse"/>
+    </wsdl:message>
+    <wsdl:message name="searchByNameRequest">
+        <wsdl:part name="parameters" element="tns:searchByNameRequest"/>
+    </wsdl:message>
+    <wsdl:message name="searchByNameResponse">
+        <wsdl:part name="parameters" element="tns:searchByNameResponse"/>
+    </wsdl:message>
+    <wsdl:message name="WorkerFault">
+        <wsdl:part name="fault" element="tns:workerFault"/>
+    </wsdl:message>
+
+    <wsdl:portType name="WorkersPortType">
+        <wsdl:operation name="listWorkers">
+            <wsdl:input message="tns:listWorkersRequest"/>
+            <wsdl:output message="tns:listWorkersResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+        <wsdl:operation name="createWorker">
+            <wsdl:input message="tns:createWorkerRequest"/>
+            <wsdl:output message="tns:createWorkerResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+        <wsdl:operation name="getWorker">
+            <wsdl:input message="tns:getWorkerRequest"/>
+            <wsdl:output message="tns:getWorkerResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+        <wsdl:operation name="updateWorker">
+            <wsdl:input message="tns:updateWorkerRequest"/>
+            <wsdl:output message="tns:updateWorkerResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+        <wsdl:operation name="deleteWorker">
+            <wsdl:input message="tns:deleteWorkerRequest"/>
+            <wsdl:output message="tns:deleteWorkerResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+        <wsdl:operation name="averageSalary">
+            <wsdl:input message="tns:averageSalaryRequest"/>
+            <wsdl:output message="tns:averageSalaryResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+        <wsdl:operation name="deleteOneBySalary">
+            <wsdl:input message="tns:deleteOneBySalaryRequest"/>
+            <wsdl:output message="tns:deleteOneBySalaryResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+        <wsdl:operation name="searchByName">
+            <wsdl:input message="tns:searchByNameRequest"/>
+            <wsdl:output message="tns:searchByNameResponse"/>
+            <wsdl:fault name="WorkerFault" message="tns:WorkerFault"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <wsdl:binding name="WorkersSoapBinding" type="tns:WorkersPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="listWorkers">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:listWorkers"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+        <wsdl:operation name="createWorker">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:createWorker"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+        <wsdl:operation name="getWorker">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:getWorker"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+        <wsdl:operation name="updateWorker">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:updateWorker"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+        <wsdl:operation name="deleteWorker">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:deleteWorker"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+        <wsdl:operation name="averageSalary">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:averageSalary"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+        <wsdl:operation name="deleteOneBySalary">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:deleteOneBySalary"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+        <wsdl:operation name="searchByName">
+            <soap:operation soapAction="urn:itmo:soa:workers:v1:searchByName"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="WorkerFault"><soap:fault name="WorkerFault" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <wsdl:service name="WorkersService">
+        <wsdl:port name="WorkersPort" binding="tns:WorkersSoapBinding">
+            <soap:address location="https://localhost:24281/worker-soap/Workers"/>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>
