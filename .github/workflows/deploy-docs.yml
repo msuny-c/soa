@@ -50,9 +50,11 @@ jobs:
           retention-days: 7
 
       - name: Install sshpass
+        if: ${{ false }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
 
       - name: Add Helios host key
+        if: ${{ false }}
         run: |
           set -euo pipefail
           : "${HELIOS_HOST:?HELIOS_HOST is empty}"
@@ -65,6 +67,7 @@ jobs:
           test -s ~/.ssh/known_hosts
 
       - name: Deploy over SSH
+        if: ${{ false }}
         env:
           SSHPASS: ${{ secrets.HELIOS_PASSWORD }}
           HELIOS_USER: ${{ secrets.HELIOS_USER }}
@@ -97,5 +100,6 @@ jobs:
           "
 
       - name: Summary
+        if: ${{ false }}
         run: |
           echo "Deployed to ~/${DEPLOY_PATH} on ${HELIOS_HOST}" >> "$GITHUB_STEP_SUMMARY"
