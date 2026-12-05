@@ -25,15 +25,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
-import ru.itmo.soa.workers.config.WebConfig;
+import ru.itmo.soa.workers.config.JacksonConfig;
+import ru.itmo.soa.workers.config.WebCorsConfig;
+import ru.itmo.soa.workers.controller.WorkerController;
 import ru.itmo.soa.workers.domain.Coordinates;
 import ru.itmo.soa.workers.domain.Person;
 import ru.itmo.soa.workers.domain.Position;
@@ -46,44 +47,41 @@ import ru.itmo.soa.workers.query.FilterOperation;
 import ru.itmo.soa.workers.query.WorkerField;
 import ru.itmo.soa.workers.service.WorkerService;
 
-@SpringJUnitWebConfig(classes = {WebConfig.class, WorkerControllerTest.Mocks.class})
+/**
+ * Controller slice on the production Boot wiring: the @WebMvcTest slice applies the
+ * imported JacksonConfig/WebCorsConfig beans plus Boot's validation autoconfiguration,
+ * so no hand-rolled MVC scaffolding is needed. Cloud bootstrap and the eureka client
+ * are disabled for the test context.
+ */
+@WebMvcTest(WorkerController.class)
+@Import({JacksonConfig.class, WebCorsConfig.class})
+@TestPropertySource(properties = {
+        "spring.cloud.bootstrap.enabled=false",
+        "eureka.client.enabled=false"})
 class WorkerControllerTest {
 
-    private static final String VALID_BODY = """
-            {
-              "name": "Ivan Petrov",
-              "coordinates": {"x": 12, "y": -45.7},
-              "salary": 85000,
-              "startDate": "2024-01-15",
-              "endDate": null,
-              "position": "DEVELOPER",
-              "person": {
-                "passportID": "AB1234567",
-                "location": {"x": 10.5, "y": 20.25, "z": 300, "name": "Saint Petersburg"}
-              }
-            }
-            """;
+    private static final String VALID_BODY = "{\n"
+            + "  \"name\": \"Ivan Petrov\",\n"
+            + "  \"coordinates\": {\"x\": 12, \"y\": -45.7},\n"
+            + "  \"salary\": 85000,\n"
+            + "  \"startDate\": \"2024-01-15\",\n"
+            + "  \"endDate\": null,\n"
+            + "  \"position\": \"DEVELOPER\",\n"
+            + "  \"person\": {\n"
+            + "    \"passportID\": \"AB1234567\",\n"
+            + "    \"location\": {\"x\": 10.5, \"y\": 20.25, \"z\": 300, \"name\": \"Saint Petersburg\"}\n"
+            + "  }\n"
+            + "}";
 
-    @Configuration
-    static class Mocks {
-        @Bean
-        WorkerService workerService() {
-            return mock(WorkerService.class);
-        }
-    }
-
-    @Autowired
-    private WebApplicationContext context;
-
-    @Autowired
+    @MockBean
     private WorkerService service;
 
+    @Autowired
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
         reset(service);
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 
     private static Worker worker() {
