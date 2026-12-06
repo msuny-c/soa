@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+                          http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+    <http:listener-config name="soap-ingress">
+        <http:listener-connection host="0.0.0.0" port="8081"/>
+    </http:listener-config>
+
+    <http:request-config name="worker-soap">
+        <http:request-connection host="gateway" port="8080"/>
+    </http:request-config>
+
+    <flow name="worker-soap-proxy">
+        <http:listener config-ref="soap-ingress" path="/workers" allowedMethods="POST">
+            <http:response statusCode="#[attributes.statusCode]">
+                <http:headers>#[{'Content-Type': attributes.headers.'content-type'}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="502">
+                <http:body>Worker SOAP service unavailable</http:body>
+            </http:error-response>
+        </http:listener>
+        <http:request config-ref="worker-soap" method="POST" path="/worker-soap/Workers"
+                      responseTimeout="12000" followRedirects="false">
+            <http:headers>#[{'Content-Type': attributes.headers.'content-type', 'SOAPAction': attributes.headers.soapaction default '""'}]</http:headers>
+            <http:response-validator>
+                <http:success-status-code-validator values="100..599"/>
+            </http:response-validator>
+        </http:request>
+    </flow>
+
+    <flow name="worker-proxy-health">
+        <http:listener config-ref="soap-ingress" path="/health" allowedMethods="GET"/>
+        <set-payload value="UP" mimeType="text/plain"/>
+    </flow>
+</mule>
