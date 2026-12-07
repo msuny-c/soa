@@ -29,7 +29,7 @@ public class WorkerQueryParser {
                 String trimmed = token.trim();
                 boolean descending = trimmed.startsWith("-");
                 String name = descending ? trimmed.substring(1) : trimmed;
-                WorkerField field = WorkerField.byApiName(name).orElseThrow(() -> ApiException.badRequest(SORT_ERROR,
+                WorkerField field = WorkerField.byApiName(name).orElseThrow(() -> ApiException.invalidRequest(SORT_ERROR,
                         "sort", "Неизвестное поле '" + name + "'. Допустимые поля: " + WorkerField.allowedNames()));
                 orders.add(new Sort.Order(descending ? Sort.Direction.DESC : Sort.Direction.ASC, field.getApiName()));
             }
@@ -45,17 +45,17 @@ public class WorkerQueryParser {
     private static FilterCondition parseFilter(String raw) {
         Matcher matcher = FILTER_PATTERN.matcher(raw);
         if (!matcher.matches()) {
-            throw ApiException.badRequest(FILTER_FORMAT_ERROR, "filter",
+            throw ApiException.invalidRequest(FILTER_FORMAT_ERROR, "filter",
                     "Условие '" + raw + "' должно иметь вид поле[операция]=значение");
         }
         String fieldName = matcher.group(1);
         String operationName = matcher.group(2);
-        WorkerField field = WorkerField.byApiName(fieldName).orElseThrow(() -> ApiException.badRequest(
+        WorkerField field = WorkerField.byApiName(fieldName).orElseThrow(() -> ApiException.invalidRequest(
                 FILTER_FORMAT_ERROR, "filter",
                 "Неизвестное поле '" + fieldName + "'. Допустимые поля: " + WorkerField.allowedNames()));
         FilterOperation operation = FilterOperation.byApiName(operationName)
                 .filter(op -> op.supports(field.getType()))
-                .orElseThrow(() -> ApiException.unprocessable(FILTER_OPERATION_ERROR, "filter",
+                .orElseThrow(() -> ApiException.constraintViolation(FILTER_OPERATION_ERROR, "filter",
                         "Операция '" + operationName + "' не поддерживается для поля '" + fieldName
                                 + "'. Допустимые: " + FilterOperation.allowedNames()));
         Class<?> valueType = operation == FilterOperation.NULL ? Boolean.class : field.getType();
@@ -70,7 +70,7 @@ public class WorkerQueryParser {
             }
         } catch (IllegalArgumentException ignored) {
         }
-        throw ApiException.unprocessable(FILTER_VALUE_ERROR, "filter",
+        throw ApiException.constraintViolation(FILTER_VALUE_ERROR, "filter",
                 "Значение '" + raw + "' для поля '" + fieldName + "' должно иметь тип " + type.getSimpleName());
     }
 

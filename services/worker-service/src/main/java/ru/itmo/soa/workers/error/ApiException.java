@@ -2,34 +2,40 @@ package ru.itmo.soa.workers.error;
 
 import java.util.List;
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
 import ru.itmo.soa.workers.dto.ErrorDetail;
 
 @Getter
 public class ApiException extends RuntimeException {
 
-    private final HttpStatus status;
+    public enum Kind {
+        INVALID_REQUEST,
+        NOT_FOUND,
+        CONFLICT,
+        CONSTRAINT_VIOLATION
+    }
+
+    private final Kind kind;
     private final List<ErrorDetail> details;
 
-    public ApiException(HttpStatus status, String message, List<ErrorDetail> details) {
+    public ApiException(Kind kind, String message, List<ErrorDetail> details) {
         super(message);
-        this.status = status;
+        this.kind = kind;
         this.details = details;
     }
 
-    public static ApiException badRequest(String message, String field, String issue) {
-        return new ApiException(HttpStatus.BAD_REQUEST, message, List.of(new ErrorDetail(field, issue)));
+    public static ApiException invalidRequest(String message, String field, String issue) {
+        return new ApiException(Kind.INVALID_REQUEST, message, List.of(new ErrorDetail(field, issue)));
     }
 
-    public static ApiException unprocessable(String message, String field, String issue) {
-        return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, message, List.of(new ErrorDetail(field, issue)));
+    public static ApiException constraintViolation(String message, String field, String issue) {
+        return new ApiException(Kind.CONSTRAINT_VIOLATION, message, List.of(new ErrorDetail(field, issue)));
     }
 
     public static ApiException notFound(String message) {
-        return new ApiException(HttpStatus.NOT_FOUND, message, List.of());
+        return new ApiException(Kind.NOT_FOUND, message, List.of());
     }
 
     public static ApiException conflict(String message) {
-        return new ApiException(HttpStatus.CONFLICT, message, List.of());
+        return new ApiException(Kind.CONFLICT, message, List.of());
     }
 }

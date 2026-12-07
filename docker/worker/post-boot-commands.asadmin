@@ -1,0 +1,2 @@
+create-jdbc-connection-pool --datasourceclassname org.postgresql.ds.PGSimpleDataSource --restype javax.sql.DataSource --property serverName=${ENV=WORKER_DB_HOST}:portNumber=${ENV=WORKER_DB_PORT}:databaseName=${ENV=WORKER_DB_NAME}:user=${ENV=WORKER_DB_USER}:password=${ENV=WORKER_DB_PASSWORD} workersPool
+create-jdbc-resource --connectionpoolid workersPool jdbc/workersDS

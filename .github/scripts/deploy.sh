@@ -11,7 +11,6 @@ if [ -n "${SSH_WRAPPER:-}" ]; then
 fi
 REMOTE_DIR="~/$HELIOS_DIR"
 PAYARA_VERSION=6.2025.11
-PG_JDBC_VERSION=42.7.4
 MAVEN_CENTRAL=https://repo1.maven.org/maven2
 
 missing_distributions() {
@@ -19,33 +18,25 @@ missing_distributions() {
 set -a
 . $REMOTE_DIR/scripts/.env
 test -x "\$PAYARA_HOME/bin/asadmin" || echo payara
-test -f $REMOTE_DIR/dist/postgresql.jar || echo driver
 EOF
 }
 
 upload_distributions() {
-  local missing dir files=()
+  local missing dir=""
+  local files=("$ROOT/services/worker-service/target/jdbc/postgresql.jar")
   missing="$(missing_distributions)"
-  if [ -z "$missing" ]; then
-    echo "==> Payara и драйвер PostgreSQL уже есть на helios"
-    return
-  fi
-  dir="$(mktemp -d)"
   if grep -qx payara <<< "$missing"; then
+    dir="$(mktemp -d)"
     echo "==> Скачиваю Payara $PAYARA_VERSION"
     curl -fsSL -o "$dir/payara.zip" \
       "$MAVEN_CENTRAL/fish/payara/distributions/payara/$PAYARA_VERSION/payara-$PAYARA_VERSION.zip"
     files+=("$dir/payara.zip")
   fi
-  if grep -qx driver <<< "$missing"; then
-    echo "==> Скачиваю драйвер PostgreSQL $PG_JDBC_VERSION"
-    curl -fsSL -o "$dir/postgresql.jar" \
-      "$MAVEN_CENTRAL/org/postgresql/postgresql/$PG_JDBC_VERSION/postgresql-$PG_JDBC_VERSION.jar"
-    files+=("$dir/postgresql.jar")
-  fi
   "${SSH[@]}" "$HELIOS_SSH" "mkdir -p $REMOTE_DIR/dist"
   "${SCP[@]}" "${files[@]}" "$HELIOS_SSH:$REMOTE_DIR/dist/"
-  rm -rf "$dir"
+  if [ -n "$dir" ]; then
+    rm -rf "$dir"
+  fi
 }
 
 echo "==> Сборка (VITE_WORKER_API=$WORKER_API_URL, VITE_HR_API=$HR_API_URL)"

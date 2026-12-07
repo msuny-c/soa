@@ -79,7 +79,7 @@ public class WorkerService {
                             + worker.getPerson().getPassportID() + "' уже существует");
                 }
             }
-            throw ApiException.unprocessable("Нарушены ограничения полей", "body",
+            throw ApiException.constraintViolation("Нарушены ограничения полей", "body",
                     "Значения полей не прошли проверку ограничений хранилища");
         }
     }

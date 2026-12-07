@@ -14,7 +14,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import ru.itmo.soa.workers.domain.Person;
 import ru.itmo.soa.workers.domain.Worker;
 import ru.itmo.soa.workers.error.ApiException;
@@ -37,7 +36,7 @@ class WorkerServiceTest {
 
         ApiException ex = assertThrows(ApiException.class, () -> service.create(worker()));
 
-        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals(ApiException.Kind.CONFLICT, ex.getKind());
         assertEquals("Работник с passportID 'AB1234567' уже существует", ex.getMessage());
     }
 
@@ -48,7 +47,7 @@ class WorkerServiceTest {
 
         ApiException ex = assertThrows(ApiException.class, () -> service.create(worker()));
 
-        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, ex.getStatus());
+        assertEquals(ApiException.Kind.CONSTRAINT_VIOLATION, ex.getKind());
         assertEquals("body", ex.getDetails().get(0).getField());
     }
 
@@ -59,7 +58,7 @@ class WorkerServiceTest {
 
         ApiException ex = assertThrows(ApiException.class, () -> service.create(worker()));
 
-        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, ex.getStatus());
+        assertEquals(ApiException.Kind.CONSTRAINT_VIOLATION, ex.getKind());
     }
 
     private static Worker worker() {

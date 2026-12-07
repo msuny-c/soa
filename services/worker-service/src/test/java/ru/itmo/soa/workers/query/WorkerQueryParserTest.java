@@ -11,7 +11,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import ru.itmo.soa.workers.domain.Position;
 import ru.itmo.soa.workers.error.ApiException;
 
@@ -48,7 +47,7 @@ class WorkerQueryParserTest {
     void rejectsInvalidSortWith400(String sort) {
         ApiException ex = assertThrows(ApiException.class, () -> WorkerQueryParser.parseSort(List.of(sort)));
 
-        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+        assertEquals(ApiException.Kind.INVALID_REQUEST, ex.getKind());
     }
 
     @Test
@@ -80,7 +79,7 @@ class WorkerQueryParserTest {
     void rejectsMalformedFilterOrUnknownFieldWith400(String filter) {
         ApiException ex = assertThrows(ApiException.class, () -> WorkerQueryParser.parseFilters(List.of(filter)));
 
-        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+        assertEquals(ApiException.Kind.INVALID_REQUEST, ex.getKind());
     }
 
     @ParameterizedTest
@@ -99,6 +98,6 @@ class WorkerQueryParserTest {
     void rejectsUnsupportedOperationOrValueWith422(String filter) {
         ApiException ex = assertThrows(ApiException.class, () -> WorkerQueryParser.parseFilters(List.of(filter)));
 
-        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, ex.getStatus());
+        assertEquals(ApiException.Kind.CONSTRAINT_VIOLATION, ex.getKind());
     }
 }

@@ -4,14 +4,23 @@ server:
 zuul:
   # Forward the original Host so downstream absolute URLs stay https://localhost:24081/...
   add-host-header: true
+  add-proxy-headers: false
+  ignored-services: '*'
+  host:
+    socket-timeout-millis: 20000
   # Let Ribbon retry the next instance when one dies before its Eureka lease expires.
   retry:
     enabled: true
   routes:
-    worker-service:
+    worker-rest:
       path: /api/v1/**
+      url: http://worker-rest-adapter:8080
+      strip-prefix: false
+    worker-service:
+      path: /worker-soap/**
       serviceId: worker-service
       strip-prefix: false
+      retryable: false
 
 hystrix:
   command:
@@ -25,8 +34,9 @@ hystrix:
 
 worker-service:
   ribbon:
+    ServerListRefreshInterval: 5000
     # Ribbon's own defaults (1s read) would kill requests before Hystrix is consulted.
-    ReadTimeout: 20000
+    ReadTimeout: 9000
     ConnectTimeout: 2000
     MaxAutoRetries: 0
     # Immediate failover to the surviving instance when one worker replica dies.
@@ -34,3 +44,8 @@ worker-service:
     # Safe here: the only non-GET (PUT) writes an absolute salary value, so a retry
     # of an unprocessed request is idempotent.
     OkToRetryOnAllOperations: true
+
+eureka:
+  client:
+    register-with-eureka: false
+    registry-fetch-interval-seconds: 5

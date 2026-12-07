@@ -1,4 +1,4 @@
-ARG PAYARA_IMAGE=payara/server-full:6.2025.11-jdk21
+ARG PAYARA_IMAGE=payara/server-full:7.2026.11-jdk25
 
 FROM maven:3.9-eclipse-temurin-21 AS build
 ARG VITE_WORKER_API=https://localhost:24081/api/v1
@@ -32,6 +32,11 @@ WORKDIR /src
 
 # Payara instances (hr1, hr2): HTTPS-only listeners with the self-signed hr certificate.
 FROM ${PAYARA_IMAGE} AS payara
+USER root
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+USER payara
 ENV DOMAIN_CONFIG=/opt/payara/appserver/glassfish/domains/domain1/config \
     DEPLOY_PROPS=--force=true
 ARG SERVER=hr
@@ -44,33 +49,39 @@ RUN keytool -delete -alias s1as -keystore $DOMAIN_CONFIG/keystore.p12 -storepass
         -keystore $DOMAIN_CONFIG/cacerts.p12 -storepass changeit \
     && rm -r /tmp/certs
 
-# Spring Boot 2.3 (Spring Cloud Hoxton) does not run on JRE 17+ — pin Java 11 for all cloud services.
-FROM eclipse-temurin:11-jre-jammy AS base-java11
+FROM payara AS payara-worker
+USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
+USER payara
 
-FROM base-java11 AS worker
-COPY --from=build /src/services/worker-service/target/worker-service.jar /app/
+FROM payara-worker AS worker
+COPY --from=build --chown=payara:payara /src/services/worker-service/target/jdbc/postgresql.jar /opt/payara/appserver/glassfish/domains/domain1/lib/
+COPY --chown=payara:payara docker/worker/post-boot-commands.asadmin /opt/payara/config/
+COPY --from=build --chown=payara:payara /src/services/worker-service/target/worker-service.war /opt/payara/deployments/
+
+FROM payara-worker AS worker-rest-adapter
+COPY --from=build --chown=payara:payara /src/services/worker-rest-adapter/target/worker-rest-adapter.war /opt/payara/deployments/
+
+FROM eclipse-temurin:11-jre-jammy AS base-java11
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-ENTRYPOINT ["java", "-jar", "worker-service.jar"]
 
 FROM base-java11 AS config-server
-# config-repo comes straight from the build context: editing a config yml must not
-# invalidate the (expensive) Maven layer of the build stage.
 COPY config-repo /app/config-repo
 COPY --from=build /src/services/config-server/target/config-server.jar /app/
-WORKDIR /app
 ENTRYPOINT ["java", "-jar", "config-server.jar"]
 
 FROM base-java11 AS eureka-server
 COPY --from=build /src/services/eureka-server/target/eureka-server.jar /app/
-WORKDIR /app
 ENTRYPOINT ["java", "-jar", "eureka-server.jar"]
 
 FROM base-java11 AS gateway
 COPY --from=build /src/services/api-gateway/target/api-gateway.jar /app/
-WORKDIR /app
 ENTRYPOINT ["java", "-jar", "api-gateway.jar"]
 
 FROM payara AS hr
@@ -82,14 +93,25 @@ COPY --from=build --chown=payara:payara /src/services/hr-service/hr-ear/target/h
 FROM hr AS hr2
 COPY --chown=payara:payara docker/hr2/pre-boot-commands.asadmin /opt/payara/config/pre-boot-commands.asadmin
 
-# TLS entry point for the browser: serves the SPA and proxies /api/ to the Zuul gateway.
-FROM nginx:1.27-alpine AS web
+FROM postgres:17-alpine3.24 AS db
+RUN apk upgrade --no-cache \
+    && apk add --no-cache 'su-exec>=0.3' \
+    && sed -i 's/exec gosu postgres /exec su-exec postgres /' /usr/local/bin/docker-entrypoint.sh \
+    && grep -q 'exec su-exec postgres ' /usr/local/bin/docker-entrypoint.sh \
+    && rm /usr/local/bin/gosu \
+    && test "$(su-exec postgres id -u)" = "$(id -u postgres)"
+
+FROM nginx:1.30.8-alpine AS web
+RUN apk upgrade --no-cache
 COPY --from=build /src/site/dist/ /usr/share/nginx/html/
 COPY --from=build /certs/worker.pem /etc/nginx/certs/worker.pem
 COPY docker/web/default.conf /etc/nginx/conf.d/default.conf
 
 # TLS entry point for the HR service: round-robin over both Payara instances.
 # The image runs as the non-root haproxy user, so the key file must be readable.
-FROM haproxy:3.1-alpine AS haproxy
+FROM haproxy:3.4.9-alpine AS haproxy
+USER root
+RUN apk upgrade --no-cache
+USER haproxy
 COPY --from=build --chmod=644 /certs/hr.pem /usr/local/etc/haproxy/hr.pem
 COPY docker/haproxy/haproxy.cfg /usr/local/etc/haproxy/haproxy.cfg
