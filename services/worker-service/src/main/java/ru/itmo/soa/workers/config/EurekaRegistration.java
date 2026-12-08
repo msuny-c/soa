@@ -1,11 +1,14 @@
 package ru.itmo.soa.workers.config;
 
 import com.netflix.appinfo.ApplicationInfoManager;
+import com.netflix.appinfo.InstanceInfo;
 import com.netflix.appinfo.InstanceInfo.InstanceStatus;
 import com.netflix.appinfo.MyDataCenterInstanceConfig;
 import com.netflix.appinfo.providers.EurekaConfigBasedInstanceInfoProvider;
 import com.netflix.discovery.DefaultEurekaClientConfig;
 import com.netflix.discovery.DiscoveryClient;
+import com.netflix.discovery.Jersey3DiscoveryClientOptionalArgs;
+import com.netflix.discovery.converters.EurekaJacksonCodec;
 import com.netflix.discovery.shared.transport.jersey3.Jersey3TransportClientFactories;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +36,14 @@ public class EurekaRegistration {
                 return List.of(serverUrl);
             }
         };
-        var client = new DiscoveryClient(applicationInfoManager, clientConfig, new Jersey3TransportClientFactories());
+        var options = new Jersey3DiscoveryClientOptionalArgs();
+        options.setAdditionalFilters(List.of(request -> {
+            if (request.getEntity() instanceof InstanceInfo instance) {
+                request.setEntity(EurekaJacksonCodec.getInstance().writeToString(instance));
+            }
+        }));
+        var client = new DiscoveryClient(applicationInfoManager, clientConfig,
+                new Jersey3TransportClientFactories(), options);
         applicationInfoManager.setInstanceStatus(InstanceStatus.UP);
         return client;
     }
