@@ -1,8 +1,8 @@
 ARG PAYARA_IMAGE=payara/server-full:7.2026.11-jdk25
 
 FROM maven:3.9-eclipse-temurin-21 AS build
-ARG VITE_WORKER_API=https://localhost:24081/api/v1
-ARG VITE_HR_API=https://localhost:24181/hr
+ARG VITE_WORKER_API=/api/v1
+ARG VITE_HR_API=/hr
 WORKDIR /src
 COPY pom.xml .
 COPY .mvn .mvn
