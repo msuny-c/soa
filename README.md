@@ -1,4 +1,73 @@
-# СОА, ЛР1 и ЛР2
+# Сервис-ориентированная архитектура · ЛР4
+
+Два экземпляра Worker Collection Service публикуют SOAP 1.1 на Payara 7 и
+регистрируются в Eureka под именем `worker-service`. Сайт и HR вызывают
+прежний REST API через Zuul. Прослойка `worker-rest-adapter` преобразует
+запросы в SOAP, Mule отправляет их через Zuul, а Ribbon выбирает экземпляр
+Worker из Eureka. Zuul получает маршруты из Spring Cloud Config.
+PostgreSQL хранит коллекцию работников. HR выполняется в двух экземплярах
+Payara за HAProxy. Исходники фронтенда находятся в `site/`.
+
+Для сборки сайта из IDE скопируйте `site/.env.example` в `site/.env.local`.
+
+## Запуск ЛР4
+
+```bash
+docker compose up -d --build --remove-orphans --wait --wait-timeout 240
+```
+
+| Интерфейс | Адрес |
+|---|---|
+| Сайт | `https://localhost:24081/` |
+| Worker REST | `https://localhost:24081/api/v1/workers` |
+| HR REST | `https://localhost:24181/hr` |
+| Worker WSDL | `https://localhost:24281/worker-soap/Workers?wsdl` |
+| Eureka | `http://localhost:28761/` |
+| Конфигурация Zuul | `http://localhost:28888/api-gateway/default` |
+| Статистика HAProxy | `http://localhost:24183/stats` |
+
+Сайт в Docker обращается к обоим REST API через nginx на порту 24081.
+Для локального открытия сайта примите в браузере самоподписанный сертификат.
+Сборка загружает дистрибутив Mule Kernel и зависимости.
+На Apple Silicon Docker запускает контейнер Mule через эмуляцию amd64.
+
+### Доступ с другого компьютера через Tuna
+
+После запуска ЛР4 откройте туннель к nginx в отдельном терминале.
+Worker REST доступен по `/api/v1`, а запросы на `/hr` идут через HAProxy.
+
+```bash
+tuna http https://localhost:24081 --https-redirect --basic-auth='demo:<ПАРОЛЬ>'
+```
+
+Замените `<ПАРОЛЬ>` своим паролем и передайте получателю HTTPS-адрес из
+вывода Tuna и данные для входа. Пока ссылка нужна, держите Docker Compose
+и Tuna запущенными. [Документация Tuna](https://tuna.am/docs/tunnels/http/)
+
+## Проверка ЛР4
+
+```bash
+make docs/report/lab-4/report.pdf
+```
+
+Для демонстрации маршрута остановите Mule командой
+`docker compose stop mule`. Прямой SOAP-интерфейс Worker продолжит
+отвечать, а REST-прослойка вернёт ошибку вызова. Запустите Mule через
+`docker compose start mule` и снова откройте адрес Worker REST.
+
+На странице Eureka видны два экземпляра `WORKER-SERVICE`. Остановите второй
+командой `docker compose stop worker2`, дождитесь обновления реестра и снова
+вызовите Worker REST. Ribbon направит запрос в первый экземпляр. Верните
+вторую реплику командой `docker compose start worker2`.
+
+[Задание ЛР4](docs/tasks/lab-4.md) · [Отчёт ЛР4](docs/report/lab-4/report.pdf) ·
+[WSDL](services/worker-soap-contract/src/main/resources/wsdl/workers.wsdl)
+
+---
+
+## Предыдущие работы · ЛР1 и ЛР2
+
+Команды в этом разделе относятся к ветке `lab-2`.
 
 Вариант 67208. ЛР1 — OpenAPI-спецификации и Swagger UI, ЛР2 — сервисы и клиент.
 
